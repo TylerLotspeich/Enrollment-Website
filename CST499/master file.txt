@@ -1,0 +1,370 @@
+<!-- Save this as db.php -->
+<?php
+require_once'db.php';
+$db = new DB();
+
+class DB {
+  private $host = "localhost";
+  private $user = "root";
+  private $pass = "";
+  private $dbname = "student_enrollment";
+  public $conn;
+
+  public function __construct() {
+    $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
+    if ($this->conn->connect_error) {
+      die("Connection failed: " . $this->conn->connect_error);
+    }
+  }
+}
+?>
+
+<!-- Save this as navbar.php -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.php">Enrollment System</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
+        <li class="nav-item"><a class="nav-link" href="register.php">Register</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Save this as index.php -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Student Enrollment</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
+<script src="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+
+</head>
+<body>
+<?php include 'navbar.php'; ?>
+
+
+<body class="text-center">
+  <div class="container mt-5">
+    <h1>Welcome to Student Enrollment</h1>
+    <a href="login.php" class="btn btn-primary">Login</a>
+    <a href="register.php" class="btn btn-success">Register</a>
+  </div>
+</body>
+</body>
+</html>
+
+<!-- Save this as login.php -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Login | Student Enrollment</title>
+  <title>Student Enrollment</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
+<script src="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+</head>
+<body>
+  <?php include 'navbar.php'; ?> 
+
+  <div class="container mt-5">
+    <h2 class="text-center mb-4">Login to Your Account</h2>
+    <form action="login_action.php" method="POST" class="mx-auto" style="max-width: 400px;">
+      <div class="mb-3">
+        <label for="email" class="form-label">Email address</label>
+        <input type="email" class="form-control" name="email" required>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+<!-- Save this as register.php -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Student Enrollment</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
+<script src="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+</head>
+
+
+<form action="register_action.php" method="POST">
+<?php include 'navbar.php'; ?>
+
+  <input type="text" name="name" placeholder="Full Name" required>
+  <input type="email" name="email" placeholder="Email" required>
+  <input type="password" name="password" placeholder="Password" required>
+  <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+  <button type="submit">Register</button>
+</form>
+<html>
+
+<!-- Save this as Register_action.php -->
+<?php
+require_once 'db.php';
+$db = new DB();
+
+$name = $_POST['name'];
+$email = $_POST['email'];
+$password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+
+$stmt = $db->conn->prepare("INSERT INTO users (name, email, password) VALUES (?, ?, ?)");
+$stmt->bind_param("sss", $name, $email, $password);
+$stmt->execute();
+
+if ($stmt->affected_rows > 0) {
+  echo "Registration successful!";
+} else {
+  echo "Error: " . $stmt->error;
+}
+?>
+
+<!-- Save this as login_action.php -->
+<?php
+require 'db.php';
+$db = new DB();
+
+$email = $_POST['email'];
+$password = $_POST['password'];
+
+$stmt = $db->conn->prepare("SELECT id, name, password, role FROM users WHERE email = ?");
+
+$stmt->bind_param("s", $email);
+$stmt->execute();
+$result = $stmt->get_result();
+
+if ($result->num_rows === 1) {
+  $user = $result->fetch_assoc();
+  if (password_verify($password, $user['password'])) {
+    session_start();
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['user_name'] = $user['name'];
+	$_SESSION['role'] = $user['role']; 
+
+    header("Location: dashboard.php");
+    exit;
+  } else {
+    echo "Invalid password.";
+  }
+} else {
+  echo "User not found.";
+}
+?>
+
+
+<!-- Save this as delete_course.php -->
+<?php
+require 'db.php';
+$db = new DB();
+session_start();
+$user_id = $_SESSION['user_id'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $course_id = $_POST['course_id'];
+  $stmt = $db->conn->prepare("DELETE FROM registrations WHERE user_id = ? AND course_id = ?");
+  $stmt->bind_param("ii", $user_id, $course_id);
+  $stmt->execute();
+  echo "Course removed.";
+}
+?>
+
+<form method="POST">
+  <select name="course_id">
+    <?php
+    $result = $db->conn->query("SELECT c.course_id, c.course_name, c.course_code
+                                FROM registrations r
+                                JOIN courses c ON r.course_id = c.course_id
+                                WHERE r.user_id = $user_id");
+    while ($row = $result->fetch_assoc()) {
+      echo "<option value='{$row['course_id']}'>{$row['course_name']} ({$row['course_code']})</option>";
+    }
+    ?>
+  </select>
+  <button type="submit">Delete</button>
+</form>
+
+<!-- Save this as my_courses.php -->
+<?php
+require 'db.php';
+$db = new DB();
+session_start();
+$user_id = $_SESSION['user_id'];
+
+$query = "SELECT c.course_name, c.course_code, c.instructor, c.credits
+          FROM registrations r
+          JOIN courses c ON r.course_id = c.course_id
+          WHERE r.user_id = ?";
+$stmt = $db->conn->prepare($query);
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$result = $stmt->get_result();
+
+echo "<h2>My Courses</h2><ul>";
+while ($row = $result->fetch_assoc()) {
+  echo "<li>{$row['course_name']} ({$row['course_code']}) - {$row['instructor']}</li>";
+}
+echo "</ul>";
+?>
+
+<!-- Save this as register_courses.php -->
+<?php
+require 'db.php';
+$db = new DB();
+session_start();
+$user_id = $_SESSION['user_id'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $course_id = $_POST['course_id'];
+  $stmt = $db->conn->prepare("INSERT INTO registrations (user_id, course_id) VALUES (?, ?)");
+  $stmt->bind_param("ii", $user_id, $course_id);
+  $stmt->execute();
+  echo "Course registered!";
+}
+?>
+
+<form method="POST">
+  <select name="course_id">
+    <?php
+    $result = $db->conn->query("SELECT * FROM courses");
+    while ($row = $result->fetch_assoc()) {
+      echo "<option value='{$row['course_id']}'>{$row['course_name']} ({$row['course_code']})</option>";
+    }
+    ?>
+  </select>
+  <button type="submit">Register</button>
+</form>
+
+SQL
+CREATE DATABASE student_enrollment;
+
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100),
+  email VARCHAR(100) UNIQUE,
+  password VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE courses (
+  course_id INT AUTO_INCREMENT PRIMARY KEY,
+  course_name VARCHAR(100),
+  course_code VARCHAR(20),
+  instructor VARCHAR(100),
+  credits INT
+);
+
+CREATE TABLE registrations (
+  registration_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  course_id INT,
+  registered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (course_id) REFERENCES courses(course_id)
+);
+
+<!-- Save this as dashboard.php -->
+<?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+  header("Location: login.php");
+  exit;
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Dashboard | Student Enrollment</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <?php include 'navbar.php'; ?>
+  <div class="container mt-5">
+    <h2>Welcome, <?php echo $_SESSION['user_name']; ?>!</h2>
+    <p>Use the links below to manage your courses:</p>
+    <a href="register_course.php" class="btn btn-success">Register for Courses</a>
+    <a href="my_course.php" class="btn btn-info">View My Courses</a>
+    <a href="delete_course.php" class="btn btn-danger">Drop a Course</a>
+
+    <?php if ($_SESSION['role'] === 'admin'): ?>
+      <hr>
+      <h4>Admin Tools</h4>
+      <a href="add_course.php" class="btn btn-warning">Add New Course</a>
+      <a href="course_list.php" class="btn btn-dark">View All Courses</a>
+    <?php endif; ?>
+
+    <a href="logout.php" class="btn btn-secondary mt-3">Logout</a>
+  </div>
+</body>
+</html>
+
+<!-- Save this as course_list.php -->
+<?php
+require 'db.php';
+$db = new DB();
+
+$result = $db->conn->query("SELECT * FROM courses");
+
+echo "<h2>All Courses</h2><ul>";
+while ($row = $result->fetch_assoc()) {
+  echo "<li>{$row['course_name']} ({$row['course_code']}) - {$row['instructor']} | Credits: {$row['credits']}</li>";
+}
+echo "</ul>";
+?>
+
+<!-- Save this as add_course.php -->
+<?php
+require 'db.php';
+$db = new DB();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $name = $_POST['course_name'];
+  $code = $_POST['course_code'];
+  $instructor = $_POST['instructor'];
+  $credits = $_POST['credits'];
+
+  $stmt = $db->conn->prepare("INSERT INTO courses (course_name, course_code, instructor, credits) VALUES (?, ?, ?, ?)");
+  $stmt->bind_param("sssi", $name, $code, $instructor, $credits);
+  $stmt->execute();
+
+  echo "Course added!";
+}
+?>
+
+<form method="POST">
+  <input type="text" name="course_name" placeholder="Course Name" required>
+  <input type="text" name="course_code" placeholder="Course Code" required>
+  <input type="text" name="instructor" placeholder="Instructor" required>
+  <input type="number" name="credits" placeholder="Credits" required>
+  <button type="submit">Add Course</button>
+</form>
+
+
+
